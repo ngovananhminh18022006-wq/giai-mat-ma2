@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1D4ED8">
+  <meta name="description" content="Ứng dụng GIẢI MẬT MÃ: giải bài tập mật mã học RSA, Hill 3×3, Playfair, Vigenère và Caesar nhanh chóng, chính xác và hỗ trợ offline trên iPhone.">
+
+  <!-- Cấu hình PWA cho iPhone (iOS Safari) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Giải Mật Mã">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+
+  <!-- Web App Manifest & Biểu tượng -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+
+  <title>GIẢI MẬT MÃ</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-brand">
+        <img src="./icon-192.png" alt="Biểu tượng Giải Mật Mã" class="brand-icon" width="42" height="42">
+        <div class="brand-text">
+          <h1>GIẢI MẬT MÃ</h1>
+          <p class="brand-subtitle">Công cụ giải nhanh bài tập mật mã học</p>
+        </div>
+      </div>
+      <span id="offline-badge" class="status-badge" aria-live="polite">Sẵn sàng</span>
+    </header>
+
+    <main class="app-main">
+      <form id="crypto-form" novalidate>
+        <!-- PHẦN 1: CHỌN DẠNG BÀI -->
+        <section class="card" aria-labelledby="section-1-title">
+          <div class="section-header">
+            <span class="step-pill">PHẦN 1</span>
+            <h2 id="section-1-title">Chọn dạng bài</h2>
+          </div>
+          <div id="cipher-selector" class="cipher-grid" role="radiogroup" aria-label="Chọn dạng mật mã">
+            <button type="button" class="choice-btn active" data-cipher="rsa" role="radio" aria-checked="true">
+              <span class="choice-title">RSA</span>
+              <span class="choice-sub">Khóa công khai</span>
+            </button>
+            <button type="button" class="choice-btn" data-cipher="hill" role="radio" aria-checked="false">
+              <span class="choice-title">Hill 3×3</span>
+              <span class="choice-sub">Ma trận mod 26</span>
+            </button>
+            <button type="button" class="choice-btn" data-cipher="playfair" role="radio" aria-checked="false">
+              <span class="choice-title">Playfair</span>
+              <span class="choice-sub">Bảng 5×5 (I/J)</span>
+            </button>
+            <button type="button" class="choice-btn" data-cipher="vigenere" role="radio" aria-checked="false">
+              <span class="choice-title">Vigenère</span>
+              <span class="choice-sub">Khóa lặp tuần hoàn</span>
+            </button>
+            <button type="button" class="choice-btn" data-cipher="caesar" role="radio" aria-checked="false">
+              <span class="choice-title">Caesar</span>
+              <span class="choice-sub">Dịch chuyển k</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PHẦN 2: CHỌN YÊU CẦU TÍNH TOÁN -->
+        <section class="card" aria-labelledby="section-2-title">
+          <div class="section-header">
+            <span class="step-pill">PHẦN 2</span>
+            <h2 id="section-2-title">Chọn yêu cầu tính toán</h2>
+          </div>
+          <div id="task-selector" class="task-grid" role="radiogroup" aria-label="Chọn yêu cầu tính toán"></div>
+        </section>
+
+        <!-- PHẦN 3: NHẬP DỮ LIỆU -->
+        <section class="card" aria-labelledby="section-3-title">
+          <div class="section-header">
+            <span class="step-pill">PHẦN 3</span>
+            <h2 id="section-3-title">Nhập dữ liệu</h2>
+          </div>
+          <p id="input-hint" class="input-hint"></p>
+
+          <!-- Ô nhập RSA -->
+          <div id="panel-rsa" class="input-panel">
+            <div class="field-grid-2">
+              <div class="field">
+                <label for="rsa-p">p <span class="label-note">(số nguyên tố)</span></label>
+                <input id="rsa-p" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="VD: 41">
+              </div>
+              <div class="field">
+                <label for="rsa-q">q <span class="label-note">(số nguyên tố)</span></label>
+                <input id="rsa-q" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="VD: 43">
+              </div>
+              <div class="field">
+                <label for="rsa-e">e <span class="label-note">(mũ công khai)</span></label>
+                <input id="rsa-e" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="VD: 17">
+              </div>
+              <div class="field">
+                <label for="rsa-phi">φ(n) <span class="label-note">(Euler)</span></label>
+                <input id="rsa-phi" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="VD: 1680">
+              </div>
+              <div class="field">
+                <label for="rsa-n">n <span class="label-note">(p × q)</span></label>
+                <input id="rsa-n" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="VD: 1763">
+              </div>
+              <div class="field">
+                <label for="rsa-d">d <span class="label-note">(khóa bí mật)</span></label>
+                <input id="rsa-d" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="VD: 593">
+              </div>
+            </div>
+            <div id="rsa-m-wrap" class="field field-full hidden">
+              <label for="rsa-m">Bản rõ M <span class="label-note">(số nguyên, 0 ≤ M &lt; n)</span></label>
+              <input id="rsa-m" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nhập số nguyên M">
+            </div>
+            <div id="rsa-c-wrap" class="field field-full hidden">
+              <label for="rsa-c">Bản mã C <span class="label-note">(số nguyên, 0 ≤ C &lt; n)</span></label>
+              <input id="rsa-c" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nhập số nguyên C">
+            </div>
+          </div>
+
+          <!-- Ô nhập HILL 3x3 -->
+          <div id="panel-hill" class="input-panel hidden">
+            <div class="field">
+              <label>Ma trận khóa K (3×3)</label>
+              <div class="matrix-wrapper">
+                <span class="matrix-eq" aria-hidden="true">K =</span>
+                <div class="matrix-bracket">
+                  <div class="matrix-grid">
+                    <input id="hill-k11" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k11" aria-label="Phần tử k11">
+                    <input id="hill-k12" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k12" aria-label="Phần tử k12">
+                    <input id="hill-k13" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k13" aria-label="Phần tử k13">
+                    <input id="hill-k21" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k21" aria-label="Phần tử k21">
+                    <input id="hill-k22" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k22" aria-label="Phần tử k22">
+                    <input id="hill-k23" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k23" aria-label="Phần tử k23">
+                    <input id="hill-k31" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k31" aria-label="Phần tử k31">
+                    <input id="hill-k32" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k32" aria-label="Phần tử k32">
+                    <input id="hill-k33" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="k33" aria-label="Phần tử k33">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="field field-full">
+              <label id="hill-text-label" for="hill-text">Bản rõ</label>
+              <textarea id="hill-text" rows="3" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="VD: ACT"></textarea>
+            </div>
+          </div>
+
+          <!-- Ô nhập PLAYFAIR -->
+          <div id="panel-playfair" class="input-panel hidden">
+            <div class="field field-full">
+              <label for="playfair-key">Từ khóa</label>
+              <input id="playfair-key" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="VD: MONARCHY">
+            </div>
+            <div class="field field-full">
+              <label id="playfair-text-label" for="playfair-text">Bản rõ</label>
+              <textarea id="playfair-text" rows="3" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="VD: INSTRUMENTS"></textarea>
+            </div>
+          </div>
+
+          <!-- Ô nhập VIGENÈRE -->
+          <div id="panel-vigenere" class="input-panel hidden">
+            <div class="field field-full">
+              <label for="vigenere-key">Từ khóa</label>
+              <input id="vigenere-key" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="VD: AM">
+            </div>
+            <div class="field field-full">
+              <label id="vigenere-text-label" for="vigenere-text">Bản rõ</label>
+              <textarea id="vigenere-text" rows="3" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="VD: HELLO WORLD"></textarea>
+            </div>
+          </div>
+
+          <!-- Ô nhập CAESAR -->
+          <div id="panel-caesar" class="input-panel hidden">
+            <div class="field field-full">
+              <label for="caesar-key">Khóa dịch chuyển k <span class="label-note">(số nguyên, hỗ trợ âm và &gt; 26)</span></label>
+              <input id="caesar-key" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="VD: 3 hoặc -5">
+            </div>
+            <div class="field field-full">
+              <label id="caesar-text-label" for="caesar-text">Bản rõ</label>
+              <textarea id="caesar-text" rows="3" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="VD: ABC"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHẦN 4: NÚT CHẠY TÍNH TOÁN -->
+        <section class="action-section" aria-label="Điều khiển tính toán">
+          <button id="run-btn" type="submit" class="btn-primary">
+            CHẠY TÍNH TOÁN
+          </button>
+          <button id="reset-btn" type="button" class="btn-secondary">
+            Xóa dữ liệu
+          </button>
+        </section>
+      </form>
+
+      <!-- PHẦN 5: HIỂN THỊ ĐÁP ÁN CUỐI CÙNG -->
+      <section id="result-section" class="card result-card" aria-labelledby="section-5-title" aria-live="polite">
+        <div class="result-top">
+          <div class="section-header no-margin">
+            <span class="step-pill">PHẦN 5</span>
+            <h2 id="section-5-title">Đáp án cuối cùng</h2>
+          </div>
+          <button id="copy-btn" type="button" class="btn-copy hidden" aria-label="Sao chép đáp án">
+            Sao chép
+          </button>
+        </div>
+        <div id="result-box" class="result-box is-empty">
+          <span class="result-placeholder">Nhập dữ liệu và nhấn CHẠY TÍNH TOÁN để xem đáp án.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
